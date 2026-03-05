@@ -3,10 +3,12 @@
 """Logging configuration for vLLM."""
 
 import datetime
+import functools
 import json
 import logging
 import os
 import sys
+import time
 from collections.abc import Generator, Hashable
 from contextlib import contextmanager
 from functools import lru_cache, partial
@@ -202,6 +204,25 @@ def _configure_vllm_root_logger() -> None:
 
     if logging_config:
         dictConfig(logging_config)
+
+
+def log_duration(label: str):
+    """Decorator that logs the duration of a function call via
+    ``logger.info``."""
+
+    def decorator(fn):
+        @functools.wraps(fn)
+        def wrapper(*args, **kwargs):
+            _logger = init_logger(fn.__module__)
+            start = time.perf_counter()
+            result = fn(*args, **kwargs)
+            duration = time.perf_counter() - start
+            _logger.info("%s took %.2f seconds", label, duration)
+            return result
+
+        return wrapper
+
+    return decorator
 
 
 def init_logger(name: str) -> _VllmLogger:

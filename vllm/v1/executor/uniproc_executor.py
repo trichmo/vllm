@@ -11,7 +11,7 @@ import torch
 import torch.distributed as dist
 
 import vllm.envs as envs
-from vllm.logger import init_logger
+from vllm.logger import init_logger, log_duration
 from vllm.utils.network_utils import get_distributed_init_method, get_ip, get_open_port
 from vllm.v1.core.sched.output import GrammarOutput, SchedulerOutput
 from vllm.v1.executor.abstract import Executor
@@ -23,6 +23,7 @@ logger = init_logger(__name__)
 
 
 class UniProcExecutor(Executor):
+    @log_duration("UniProc Executor Initialization")
     def _init_executor(self) -> None:
         """Initialize the worker and load the model."""
         self.driver_worker = WorkerWrapperBase(rpc_rank=0)

@@ -3,7 +3,7 @@
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
-from vllm.logger import init_logger
+from vllm.logger import init_logger, log_duration
 from vllm.tokenizers.registry import tokenizer_args_from_config
 from vllm.utils.import_utils import resolve_obj_by_qualname
 
@@ -71,6 +71,7 @@ RENDERER_REGISTRY = RendererRegistry(
 """The global `RendererRegistry` instance."""
 
 
+@log_duration("Tokenizer initialization")
 def renderer_from_config(config: "VllmConfig", **kwargs):
     model_config = config.model_config
     tokenizer_mode, tokenizer_name, args, kwargs = tokenizer_args_from_config(
