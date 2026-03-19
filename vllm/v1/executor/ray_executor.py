@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Any
 import cloudpickle
 
 import vllm.envs as envs
-from vllm.logger import init_logger
+from vllm.logger import init_logger, log_duration
 from vllm.platforms import current_platform
 from vllm.ray.ray_env import get_env_vars_to_copy
 from vllm.utils.network_utils import (
@@ -76,6 +76,7 @@ class RayDistributedExecutor(Executor):
     uses_ray: bool = True
     supports_pp: bool = True
 
+    @log_duration("Ray Executor Initialization")
     def _init_executor(self) -> None:
         self.forward_dag: ray.dag.CompiledDAG | None = None
 
